@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Stack, Text, Box } from '@chakra-ui/react';
+import { Box, HStack, Text } from '@chakra-ui/react';
+import { FaTrophy } from 'react-icons/fa6';
+import { PlayerCount } from '@/components/PlayerCount';
 import '../css/Highscores.css';
 
-const SCORE_COUNT = 3;
+const SCORE_COUNT = 5;
 const REFRESH_TIME = 60000;
 const EMPTY = '-';
 const SPARKLES = [
-    { left: '6%', top: '4%', animationDelay: '0s' },
-    { left: '82%', top: '10%', animationDelay: '0.7s' },
-    { left: '18%', top: '46%', animationDelay: '1.3s' },
-    { left: '74%', top: '58%', animationDelay: '0.35s' },
-    { left: '46%', top: '30%', animationDelay: '1.7s' },
+    { left: '-6px', top: '-4px', animationDelay: '0s' },
+    { left: '18px', top: '-6px', animationDelay: '0.7s' },
+    { left: '20px', top: '16px', animationDelay: '1.3s' },
 ];
 
 export interface Highscore {
@@ -43,22 +43,34 @@ export const Highscores = () => {
     }, []);
 
     return (
-        <Stack gap={2}>
-            <Text fontSize="sm" fontWeight="semibold" textAlign="center">Naval Blitz Highscores</Text>
-            <Box className="podium">
-                {padScores(scores).map((entry, i) => (
-                    <Box key={i} className={`podium-place place-${i + 1}`} data-testid="highscore-row">
-                        <Text fontSize="sm" fontWeight="bold" textAlign="center" width="100%" truncate>{entry?.name || EMPTY}</Text>
-                        <Text fontSize="sm" fontFamily="mono" textAlign="center">{entry?.score ?? EMPTY}</Text>
-                        <Box className="podium-pedestal">
-                            <span className="podium-rank">{i + 1}</span>
-                        </Box>
-                        {entry && SPARKLES.map((style, s) => (
+        <Box className="leaderboard" borderWidth="1px" rounded="md">
+            <HStack className="leaderboard-header" gap={2} borderBottomWidth="1px">
+                <FaTrophy className="leaderboard-trophy" aria-hidden="true" />
+                <Text fontSize="sm" fontWeight="semibold">Naval Blitz Highscores</Text>
+            </HStack>
+            {padScores(scores).map((entry, i) => (
+                <HStack
+                    key={i}
+                    className={`leaderboard-row place-${i + 1}${entry ? '' : ' is-empty'}`}
+                    gap={3}
+                    borderBottomWidth="1px"
+                    data-testid="highscore-row"
+                >
+                    <span className={`leaderboard-rank${i < 3 ? ` medal rank-${i + 1}` : ''}`}>
+                        {i + 1}
+                        {i === 0 && entry && SPARKLES.map((style, s) => (
                             <span key={s} className="sparkle" style={style} aria-hidden="true" />
                         ))}
-                    </Box>
-                ))}
+                    </span>
+                    <Text fontSize="sm" fontWeight={i === 0 ? 'bold' : 'medium'} flex={1} minW={0} truncate>
+                        {entry?.name || EMPTY}
+                    </Text>
+                    <Text fontSize="sm" fontFamily="mono" className="leaderboard-score">{entry?.score ?? EMPTY}</Text>
+                </HStack>
+            ))}
+            <Box className="leaderboard-footer" color="fg.muted">
+                <PlayerCount />
             </Box>
-        </Stack>
+        </Box>
     );
 };
