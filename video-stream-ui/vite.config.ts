@@ -1,5 +1,5 @@
 /// <reference types="vitest" />
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import type { Plugin, ProxyOptions } from 'vite'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from "vite-tsconfig-paths"
@@ -57,11 +57,19 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tsconfigPaths(), ...(useProdBackend ? [prodReadOnly(useLocalAuth)] : [])],
     server: {
       proxy: {
-        // Mirrors the /highscores/ location in nginx.conf
+        // Mirrors the /highscores/ location in nginx.conf; VITE_HIGHSCORES_TARGET
+        // points it at a local highscores service (http://127.0.0.1:8081).
         '/highscores': {
-          target: 'https://navalblitz.cepholotech.com',
+          target: loadEnv(mode, '.', 'VITE_HIGHSCORES').VITE_HIGHSCORES_TARGET || 'https://navalblitz.cepholotech.com',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/highscores\/?/, '/scores'),
+        },
+        // Mirrors the /naval-players location in nginx.conf; VITE_PLAYERS_TARGET
+        // points it at a local players service (http://127.0.0.1:8083).
+        '/naval-players': {
+          target: loadEnv(mode, '.', 'VITE_PLAYERS').VITE_PLAYERS_TARGET || 'https://navalblitz.cepholotech.com',
+          changeOrigin: true,
+          rewrite: () => '/players',
         },
         ...(useProdBackend
           ? Object.fromEntries(PROD_API_PATHS.map((path) => [path, prodProxy]))
